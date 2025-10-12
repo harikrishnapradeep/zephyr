@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zephyr - Your Personal Weather Assistant</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Zephyr">
+    
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    
+    <link rel="stylesheet" href="styles-apple.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Main App -->
+    <div id="mainApp" class="main-app active">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-small">
+                        <i class="fas fa-sun"></i>
+                        <span>Zephyr</span>
+                    </div>
+                    <p class="header-description">Your Personal Weather Assistant</p>
+                </div>
+                <div class="header-controls">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="location-btn" onclick="getCurrentLocation()" title="Get Current Location">
+                        <i class="fas fa-location-dot"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="cityInput" placeholder="Search for a city..." autocomplete="off" />
+                    <button onclick="getWeather()">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <!-- Autocomplete Suggestions -->
+                <div id="autocompleteDropdown" class="autocomplete-dropdown">
+                    <!-- Suggestions will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather Display -->
+        <section class="weather-display" id="weatherDisplay">
+            <!-- Main Weather Hero Section -->
+            <div class="weather-hero">
+                <div class="location-header">
+                    <h1 id="cityName">Select a city</h1>
+                    <p id="currentDate"></p>
+                </div>
+                <div class="current-weather">
+                    <div class="temperature-main">
+                        <span id="temperature">--°</span>
+                    </div>
+                    <div class="weather-info">
+                        <div class="weather-description">
+                            <span id="weatherDescription">--</span>
+                        </div>
+                        <div class="temp-range">
+                            H:<span id="tempMax">--°</span> L:<span id="tempMin">--°</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="weather-icon-hero">
+                    <i id="mainWeatherIcon" class="fas fa-cloud"></i>
+                </div>
+            </div>
+            
+            <!-- Hourly Forecast Card -->
+            <div class="apple-card hourly-forecast-card">
+                <div class="card-title">
+                    <i class="fas fa-clock"></i>
+                    <span>Hourly Forecast</span>
+                </div>
+                <div class="hourly-scroll" id="hourlyForecast">
+                    <!-- Hourly items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Weather Details Grid - Apple Style -->
+            <div class="apple-cards-grid">
+                <!-- UV Index Card -->
+                <div class="apple-card uv-card">
+                    <div class="card-title">
+                        <i class="fas fa-sun"></i>
+                        <span>UV Index</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="uvIndex">--</div>
+                        <div class="metric-label" id="uvLevel">--</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="uvProgress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feels Like Card -->
+                <div class="apple-card feels-like-card">
+                    <div class="card-title">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>Feels Like</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="feelsLike">--°</div>
+                        <div class="metric-description" id="feelsLikeDesc">--</div>
+                    </div>
+                </div>
+
+                <!-- Humidity Card -->
+                <div class="apple-card humidity-card">
+                    <div class="card-title">
+                        <i class="fas fa-tint"></i>
+                        <span>Humidity</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="humidity">--%</div>
+                        <div class="metric-description">The dew point is <span id="dewPoint">--°</span></div>
+                    </div>
+                </div>
+
+                <!-- Wind Card -->
+                <div class="apple-card wind-card">
+                    <div class="card-title">
+                        <i class="fas fa-wind"></i>
+                        <span>Wind</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="windSpeed">-- km/h</div>
+                        <div class="wind-direction" id="windDirection">--</div>
+                    </div>
+                </div>
+
+                <!-- Pressure Card -->
+                <div class="apple-card pressure-card">
+                    <div class="card-title">
+                        <i class="fas fa-gauge"></i>
+                        <span>Pressure</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="pressure">-- hPa</div>
+                        <div class="metric-description" id="pressureDesc">--</div>
+                    </div>
+                </div>
+
+                <!-- Visibility Card -->
+                <div class="apple-card visibility-card">
+                    <div class="card-title">
+                        <i class="fas fa-eye"></i>
+                        <span>Visibility</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-large" id="visibility">-- km</div>
+                        <div class="metric-description">Clear view</div>
+                    </div>
+                </div>
+
+                <!-- Air Quality Card -->
+                <div class="apple-card air-quality-card">
+                    <div class="card-title">
+                        <i class="fas fa-wind"></i>
+                        <span>Air Quality</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="aqi-main">
+                            <div class="metric-large" id="aqiValue">--</div>
+                            <div class="metric-label" id="aqiLevel">--</div>
+                        </div>
+                        <div class="aqi-scale">
+                            <div class="aqi-scale-bar">
+                                <div class="aqi-scale-indicator" id="aqiIndicator"></div>
+                            </div>
+                            <div class="aqi-scale-labels">
+                                <span>0</span>
+                                <span>50</span>
+                                <span>100</span>
+                                <span>150</span>
+                                <span>200+</span>
+                            </div>
+                        </div>
+                        <div class="aqi-description" id="aqiDescription">See more details about air quality</div>
+                    </div>
+                </div>
+
+                <!-- Sunrise/Sunset Card -->
+                <div class="apple-card sun-card">
+                    <div class="card-title">
+                        <i class="fas fa-sun"></i>
+                        <span>Sunrise & Sunset</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="sun-times-apple">
+                            <div class="sun-time-item">
+                                <i class="fas fa-sunrise"></i>
+                                <span>Sunrise</span>
+                                <span id="sunrise">--:--</span>
+                            </div>
+                            <div class="sun-time-item">
+                                <i class="fas fa-sunset"></i>
+                                <span>Sunset</span>
+                                <span id="sunset">--:--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lifestyle Tips - Apple Style -->
+            <div class="apple-card lifestyle-card">
+                <div class="card-title">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Lifestyle Tips</span>
+                </div>
+                <div class="tips-list" id="lifestyleTips">
+                    <!-- Tips will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Weather Map - Apple Style -->
+            <div class="apple-card map-card clickable-map" onclick="openGoogleMaps()">
+                <div class="card-title">
+                    <i class="fas fa-map"></i>
+                    <span>Weather Map</span>
+                    <i class="fas fa-external-link-alt map-external-icon"></i>
+                </div>
+                <div class="map-container">
+                    <div id="map" class="weather-map"></div>
+                    <div class="map-overlay">
+                        <div class="map-click-hint">
+                            <i class="fas fa-mouse-pointer"></i>
+                            <span>Click to open in Google Maps</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5-Day Forecast - Apple Style -->
+            <div class="apple-card forecast-card">
+                <div class="card-title">
+                    <i class="fas fa-calendar"></i>
+                    <span>5-Day Forecast</span>
+                </div>
+                <div class="forecast-list" id="forecastContainer">
+                    <!-- Forecast will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Theme Selection Modal -->
+    <div id="themeModal" class="theme-modal">
+        <div class="theme-modal-content">
+            <h3>Choose Theme</h3>
+            <div class="theme-options">
+                <div class="theme-option" data-theme="default">
+                    <div class="theme-preview default-theme"></div>
+                    <span>Ocean Breeze</span>
+                </div>
+                <div class="theme-option" data-theme="sunset">
+                    <div class="theme-preview sunset-theme"></div>
+                    <span>Golden Sunset</span>
+                </div>
+                <div class="theme-option" data-theme="forest">
+                    <div class="theme-preview forest-theme"></div>
+                    <span>Forest Green</span>
+                </div>
+                <div class="theme-option" data-theme="night">
+                    <div class="theme-preview night-theme"></div>
+                    <span>Midnight Blue</span>
+                </div>
+                <div class="theme-option" data-theme="aurora">
+                    <div class="theme-preview aurora-theme"></div>
+                    <span>Aurora</span>
+                </div>
+                <div class="theme-option" data-theme="ocean">
+                    <div class="theme-preview ocean-theme"></div>
+                    <span>Deep Ocean</span>
+                </div>
+                <div class="theme-option" data-theme="lavender">
+                    <div class="theme-preview lavender-theme"></div>
+                    <span>Lavender Dream</span>
+                </div>
+                <div class="theme-option" data-theme="cosmic">
+                    <div class="theme-preview cosmic-theme"></div>
+                    <span>Cosmic Purple</span>
+                </div>
+                <div class="theme-option" data-theme="tropical">
+                    <div class="theme-preview tropical-theme"></div>
+                    <span>Tropical Paradise</span>
+                </div>
+            </div>
+            <button onclick="closeThemeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Weather Animation Effects -->
+    <div id="weatherAnimations" class="weather-animations">
+        <!-- Rain Animation -->
+        <div id="rainAnimation" class="rain-animation">
+            <!-- Rain drops will be generated by JavaScript -->
+        </div>
+        
+        <!-- Snow Animation -->
+        <div id="snowAnimation" class="snow-animation">
+            <!-- Snow flakes will be generated by JavaScript -->
+        </div>
+        
+        <!-- Cloud Animation -->
+        <div id="cloudAnimation" class="cloud-animation">
+            <div class="cloud cloud1"></div>
+            <div class="cloud cloud2"></div>
+            <div class="cloud cloud3"></div>
+            <div class="cloud cloud4"></div>
+        </div>
+        
+        <!-- Lightning Animation -->
+        <div id="lightningAnimation" class="lightning-animation">
+            <div class="lightning-flash"></div>
+            <div class="lightning-bolt"></div>
+        </div>
+        
+        <!-- Fog Animation -->
+        <div id="fogAnimation" class="fog-animation">
+            <div class="fog fog1"></div>
+            <div class="fog fog2"></div>
+            <div class="fog fog3"></div>
+            <div class="fog fog4"></div>
+        </div>
+        
+        <!-- Sun Rays Animation -->
+        <div id="sunAnimation" class="sun-animation">
+            <div class="sun-rays"></div>
+            <div class="sun-glow"></div>
+        </div>
+        
+        <!-- Wind Animation -->
+        <div id="windAnimation" class="wind-animation">
+            <div class="wind-particle"></div>
+            <div class="wind-particle"></div>
+            <div class="wind-particle"></div>
+            <div class="wind-particle"></div>
+            <div class="wind-particle"></div>
+        </div>
+        
+        <!-- Mist Animation -->
+        <div id="mistAnimation" class="mist-animation">
+            <div class="mist mist1"></div>
+            <div class="mist mist2"></div>
+            <div class="mist mist3"></div>
+        </div>
+        
+        <!-- Haze Animation -->
+        <div id="hazeAnimation" class="haze-animation">
+            <div class="haze-layer"></div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading weather data...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDmvfq-CUf8-gvf-IbIlbaC6EeJtoIAMTA&libraries=places"></script>
+    <script src="script.js"></script>
+</body>
+</html>
